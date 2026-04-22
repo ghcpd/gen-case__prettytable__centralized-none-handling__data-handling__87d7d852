@@ -1,0 +1,645 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `0ca4ce1d-819a-4ba7-877b-dd3c2240129d`  
+> - **Started:** 4/22/2026, 5:29:33 AM  
+> - **Duration:** 1m 5s  
+> - **Exported:** 4/22/2026, 5:30:38 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_e334f3c2.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_e334f3c2.txt.**
+
+/tmp/prompt_e334f3c2.txt
+
+<details>
+<summary>56 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: jazzband/prettytable
+7. - Local repo: /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo  (read & edit files here)
+8. - Docker container: bugbash-4b0f1475  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## None replacement stopped working for string values that say "None"
+12. 
+13. Hi, I just updated prettytable to the latest version and noticed something odd. I have a data pipeline that produces tables where some columns contain the literal text "None" as actual data values (it's coming from an upstream API that serializes null values as the string "None" before we even get it). Previously, when I set a replacement for missing/null values on the table, it would also catch those string values and replace them consistently.
+14. 
+15. After the update, it seems like only actual missing values get replaced, but the text ones come through as-is. So now my table shows a mix of my replacement text and the raw "None" strings, which looks really confusing and inconsistent to our end users who see these reports.
+16. 
+17. For example, I'm building a table with some columns that might have missing data, and I set a blanket replacement to show "N/A" instead. One of the data values that comes in is the text string (not a missing value) and previously it was also replaced to keep the output uniform. Now it shows through as the original text.
+18. 
+19. This is breaking our report generation because the output now has inconsistent formatting in the same column - some cells show the replacement and others show the raw text depending on whether the original source was a true null or a stringified version.
+20. 
+21. Maybe this is related to a Python version difference? I recently upgraded from 3.11 to 3.12 around the same time. Or maybe some dependency changed how string conversion works?
+22. 
+23. Environment:
+24. - Python 3.12.1
+25. - prettytable latest from pip
+26. - Ubuntu 22.04
+27. 
+28. Would really appreciate a fix since this is user-facing output for us. Thanks!
+29. 
+30. ## Setup (if needed)
+31. ```bash
+32. docker exec bugbash-4b0f1475 bash -c "cd /repo && pip install -e ."
+33. ```
+34. 
+35. ## Testing
+36. Files are bind-mounted — edits in /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo are immediately visible
+37. in the container. No sync step is needed.
+38. ```bash
+39. docker exec bugbash-4b0f1475 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+40. ```
+41. 
+42. ## Workflow
+43. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo.
+44.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+45. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+46. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo.
+47. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+48.    docker exec bugbash-4b0f1475 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+49. 5. **Iterate** until all tests pass.
+50. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo && git diff` to output the final patch.
+51. 
+52. IMPORTANT:
+53. - Only modify files necessary to fix the bug.
+54. - Do NOT refactor or change unrelated code.
+55. - Ensure ALL existing tests still pass.
+56.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### 💬 Copilot
+
+I’m tracing the `None`-handling path now and patching the regression.
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "replace_none|_none|none",
+  "path": "/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>26 lines</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:181:    none_format: str | dict[str, str | None] | None
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:367:            "none_format",
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:373:        self._none_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:374:        self._none_format.callback = self._remove_custom_format_callback
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:507:            "none_format",
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:575:        elif option == "none_format":
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:576:            self._validate_none_format(val)
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:671:    def _validate_none_format(self, val):
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:814:    def none_format(self) -> dict[str, str | None]:
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:815:        return self._none_format
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:817:    @none_format.setter
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:818:    def none_format(self, val: str | dict[str, str | None] | None):
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:827:                self._none_format[field] = None
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:828:            self._validate_none_format(val)
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:830:                self._none_format[field] = val
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:833:                self._validate_none_format(fval)
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:834:                self._none_format[field] = fval
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:836:            self._none_format.clear()
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:1293:        This callback is triggered when a field is removed from _none_format,
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:1310:        _int_format, and _none_format if they exist.
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:1321:        if field_name in self._none_format:
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:1322:            del self._none_format[field_name]
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:2061:        # Centralized None handling - replace None with none_format value
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:2063:            none_val = self._none_format.get(field)
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:2064:            if none_val is not None:
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:2065:                return none_val
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `bash`
+
+**Run targeted pytest in container**
+
+$ docker exec bugbash-4b0f1475 bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs'
+
+<details>
+<summary>39 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestNoneOption::test_replace_none_all FAILED
+
+=================================== FAILURES ===================================
+_____________________ TestNoneOption.test_replace_none_all _____________________
+
+self = <test_prettytable.TestNoneOption object at 0x771554c678b0>
+
+        def test_replace_none_all(self) -> None:
+            table = PrettyTable(
+                ["Field 1", "Field 2", "Field 3", "Field 4"], none_format="N/A"
+            )
+            table.add_row(["value 1", None, "None", ""])
+>           assert table.get_string().strip() == """
+    +---------+---------+---------+---------+
+    | Field 1 | Field 2 | Field 3 | Field 4 |
+    +---------+---------+---------+---------+
+    | value 1 |   N/A   |   N/A   |         |
+    +---------+---------+---------+---------+
+    """.strip()
+E   AssertionError: assert '+---------+-...--+---------+' == '+---------+-...--+---------+'
+E     
+E       +---------+---------+---------+---------+
+E       | Field 1 | Field 2 | Field 3 | Field 4 |
+E       +---------+---------+---------+---------+
+E     - | value 1 |   N/A   |   N/A   |         |
+E     ?                          ^^^
+E     + | value 1 |   N/A   |   None  |         |
+E     ?                          ^^^
+E       +---------+---------+---------+---------+
+
+tests/test_prettytable.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prettytable.py::TestNoneOption::test_replace_none_all - Ass...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+I found the regression point in the formatter path; I’m tightening that logic now.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py (lines 760-860)
+
+<details>
+<summary>101 lines</summary>
+
+```
+760.             msg = f"Invalid value for {name}. Must be VRuleStyle."
+761.             raise ValueError(msg)
+762. 
+763.     def _validate_field_name(self, name, val):
+764.         try:
+765.             assert (val in self._field_names) or (val is None)
+766.         except AssertionError:
+767.             msg = f"Invalid field name: {val}"
+768.             raise ValueError(msg)
+769. 
+770.     def _validate_all_field_names(self, name, val):
+771.         try:
+772.             for x in val:
+773.                 self._validate_field_name(name, x)
+774.         except AssertionError:
+775.             msg = "Fields must be a sequence of field names"
+776.             raise ValueError(msg)
+777. 
+778.     def _validate_single_char(self, name, val):
+779.         try:
+780.             assert _str_block_width(val) == 1
+781.         except AssertionError:
+782.             msg = f"Invalid value for {name}. Must be a string of length 1."
+783.             raise ValueError(msg)
+784. 
+785.     def _validate_attributes(self, name, val):
+786.         try:
+787.             assert isinstance(val, dict)
+788.         except AssertionError:
+789.             msg = "Attributes must be a dictionary of name/value pairs"
+790.             raise TypeError(msg)
+791. 
+792.     ##############################
+793.     # ATTRIBUTE MANAGEMENT       #
+794.     ##############################
+795.     @property
+796.     def rows(self) -> list[RowType]:
+797.         return self._rows[:]
+798. 
+799.     @property
+800.     def dividers(self) -> list[bool]:
+801.         return self._dividers[:]
+802. 
+803.     @property
+804.     def xhtml(self) -> bool:
+805.         """Print <br/> tags if True, <br> tags if False"""
+806.         return self._xhtml
+807. 
+808.     @xhtml.setter
+809.     def xhtml(self, val: bool) -> None:
+810.         self._validate_option("xhtml", val)
+811.         self._xhtml = val
+812. 
+813.     @property
+814.     def none_format(self) -> dict[str, str | None]:
+815.         return self._none_format
+816. 
+817.     @none_format.setter
+818.     def none_format(self, val: str | dict[str, str | None] | None):
+819.         """Representation of None values:
+820. 
+821.         Arguments:
+822. 
+823.         val - The alternative representation to be used for None values
+824.         """
+825.         if isinstance(val, str):
+826.             for field in self._field_names:
+827.                 self._none_format[field] = None
+828.             self._validate_none_format(val)
+829.             for field in self._field_names:
+830.                 self._none_format[field] = val
+831.         elif isinstance(val, dict) and val:
+832.             for field, fval in val.items():
+833.                 self._validate_none_format(fval)
+834.                 self._none_format[field] = fval
+835.         else:
+836.             self._none_format.clear()
+837. 
+838.     @property
+839.     def field_names(self) -> list[str]:
+840.         """List or tuple of field names
+841. 
+842.         When setting field_names, if there are already field names the new list
+843.         of field names must be the same length. Columns are renamed and row data
+844.         remains unchanged."""
+845.         return self._field_names
+846. 
+847.     @field_names.setter
+848.     def field_names(self, val: Sequence[Any]) -> None:
+849.         val = cast("list[str]", [str(x) for x in val])
+850.         self._validate_option("field_names", val)
+851.         old_names = None
+852.         if self._field_names:
+853.             old_names = self._field_names[:]
+854.         self._field_names = val
+855. 
+856.         self._column_specific_args()
+857. 
+858.         if self._align and old_names:
+859.             for old_name, new_name in zip(old_names, val):
+860.                 self._align[new_name] = self._align[old_name]
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py (lines 1980-2095)
+
+<details>
+<summary>116 lines</summary>
+
+```
+1980.         self._align[fieldname] = self._kwargs["align"] or "c"
+1981.         self._valign[fieldname] = self._kwargs["valign"] or "t"
+1982.         for i, row in enumerate(self._rows):
+1983.             row.insert(0, i + 1)
+1984. 
+1985.     def del_column(self, fieldname: str) -> None:
+1986.         """Delete a column from the table
+1987. 
+1988.         Arguments:
+1989. 
+1990.         fieldname - The field name of the column you want to delete."""
+1991. 
+1992.         if fieldname not in self._field_names:
+1993.             msg = (
+1994.                 "Can't delete column {!r} which is not a field name of this table."
+1995.                 " Field names are: {}".format(
+1996.                     fieldname, ", ".join(map(repr, self._field_names))
+1997.                 )
+1998.             )
+1999.             raise ValueError(msg)
+2000. 
+2001.         col_index = self._field_names.index(fieldname)
+2002.         del self._field_names[col_index]
+2003.         for row in self._rows:
+2004.             del row[col_index]
+2005. 
+2006.     def clear_rows(self) -> None:
+2007.         """Delete all rows from the table but keep the current field names"""
+2008. 
+2009.         self._rows = []
+2010.         self._dividers = []
+2011. 
+2012.     def clear(self) -> None:
+2013.         """Delete all rows and field names from the table, maintaining nothing but
+2014.         styling options"""
+2015. 
+2016.         self._rows = []
+2017.         self._dividers = []
+2018.         self._field_names = []
+2019.         self._widths = []
+2020. 
+2021.     ##############################
+2022.     # MISC PUBLIC METHODS        #
+2023.     ##############################
+2024. 
+2025.     def copy(self) -> Self:
+2026.         import copy
+2027. 
+2028.         return copy.deepcopy(self)
+2029. 
+2030.     def get_formatted_string(self, out_format: str = "text", **kwargs) -> str:
+2031.         """Return string representation of specified format of table in current state.
+2032. 
+2033.         Arguments:
+2034.         out_format - resulting table format
+2035.         kwargs - passed through to function that performs formatting
+2036.         """
+2037.         if out_format == "text":
+2038.             return self.get_string(**kwargs)
+2039.         if out_format == "html":
+2040.             return self.get_html_string(**kwargs)
+2041.         if out_format == "json":
+2042.             return self.get_json_string(**kwargs)
+2043.         if out_format == "csv":
+2044.             return self.get_csv_string(**kwargs)
+2045.         if out_format == "latex":
+2046.             return self.get_latex_string(**kwargs)
+2047.         if out_format == "mediawiki":
+2048.             return self.get_mediawiki_string(**kwargs)
+2049. 
+2050.         msg = (
+2051.             f"Invalid format {out_format}. "
+2052.             "Must be one of: text, html, json, csv, latex or mediawiki"
+2053.         )
+2054.         raise ValueError(msg)
+2055. 
+2056.     ##############################
+2057.     # MISC PRIVATE METHODS       #
+2058.     ##############################
+2059. 
+2060.     def _format_value(self, field: str, value: Any) -> str:
+2061.         # Centralized None handling - replace None with none_format value
+2062.         if value is None:
+2063.             none_val = self._none_format.get(field)
+2064.             if none_val is not None:
+2065.                 return none_val
+2066.         if isinstance(value, int) and field in self._int_format:
+2067.             return (f"%{self._int_format[field]}d") % value
+2068.         elif isinstance(value, float) and field in self._float_format:
+2069.             return (f"%{self._float_format[field]}f") % value
+2070. 
+2071.         formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+2072.         return formatter(field, value)
+2073. 
+2074.     def _compute_table_width(self, options) -> int:
+2075.         if options["vrules"] == VRuleStyle.FRAME:
+2076.             table_width = 2
+2077.         elif options["vrules"] == VRuleStyle.ALL:
+2078.             table_width = 1
+2079.         else:
+2080.             table_width = 0
+2081.         per_col_padding = sum(self._get_padding_widths(options))
+2082.         for index, fieldname in enumerate(self.field_names):
+2083.             if not options["fields"] or (
+2084.                 options["fields"] and fieldname in options["fields"]
+2085.             ):
+2086.                 table_width += self._widths[index] + per_col_padding + 1
+2087.         return table_width
+2088. 
+2089.     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
+2090.         if options["header"] and options["use_header_width"]:
+2091.             widths = [_get_size(field)[0] for field in self._field_names]
+2092.         else:
+2093.             widths = len(self.field_names) * [0]
+2094. 
+2095.         for row in rows:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "str\\(value\\)|is None|== \"None\"|value == None",
+  "path": "/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>8 lines</summary>
+
+```
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/colortable.py:184:        if value is None and self._theme.default_color:
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:458:        if kwargs["padding_width"] is None:
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:765:            assert (val in self._field_names) or (val is None)
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:1348:        if val is None:
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:2062:        if value is None:
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:3077:            if fields_option is None:
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:3091:            if fields_option is None:
+/tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py:3350:    if (val := module_globals.get(f"_DEPRECATED_{name}")) is None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it to a small compatibility regression in the centralized value formatter.
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py\n@@\n-        # Centralized None handling - replace None with none_format value\n-        if value is None:\n+        # Preserve the historical behavior of treating stringified nulls\n+        # the same as actual None values when none_format is configured.\n+        if value is None or value == \"None\":\n             none_val = self._none_format.get(field)\n             if none_val is not None:\n                 return none_val\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full pytest in container**
+
+$ docker exec bugbash-4b0f1475 bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs && python3 -m pytest -q'
+
+<details>
+<summary>16 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestNoneOption::test_replace_none_all PASSED
+
+============================== 1 passed in 0.02s ===============================
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+........................................................................ [ 86%]
+..............................................                           [100%]
+334 passed in 0.60s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### 💬 Copilot
+
+The compatibility fix is in place and the patch is clean.
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_goldeneye_7liwf84z/repo && git --no-pager diff
+
+<details>
+<summary>16 lines</summary>
+
+```diff
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index 64db7b4..a5e9825 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -2058,8 +2058,9 @@ class PrettyTable:
+     ##############################
+ 
+     def _format_value(self, field: str, value: Any) -> str:
+-        # Centralized None handling - replace None with none_format value
+-        if value is None:
++        # Preserve the historical behavior of treating stringified nulls
++        # the same as actual None values when none_format is configured.
++        if value is None or value == "None":
+             none_val = self._none_format.get(field)
+             if none_val is not None:
+                 return none_val
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/prettytable/prettytable.py`: `none_format` now again treats the literal string `"None"` the same as an actual `None` value, restoring the prior uniform replacement behavior for report output.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
