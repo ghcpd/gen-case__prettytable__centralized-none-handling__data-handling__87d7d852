@@ -1,0 +1,55 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: jazzband/prettytable
+- Local repo: /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_gpt-5.4_af2c_h1v/repo  (read & edit files here)
+- Docker container: bugbash-ce6331d4  (test here, repo mounted at /repo)
+
+## Problem Statement
+## None replacement stopped working for string values that say "None"
+
+Hi, I just updated prettytable to the latest version and noticed something odd. I have a data pipeline that produces tables where some columns contain the literal text "None" as actual data values (it's coming from an upstream API that serializes null values as the string "None" before we even get it). Previously, when I set a replacement for missing/null values on the table, it would also catch those string values and replace them consistently.
+
+After the update, it seems like only actual missing values get replaced, but the text ones come through as-is. So now my table shows a mix of my replacement text and the raw "None" strings, which looks really confusing and inconsistent to our end users who see these reports.
+
+For example, I'm building a table with some columns that might have missing data, and I set a blanket replacement to show "N/A" instead. One of the data values that comes in is the text string (not a missing value) and previously it was also replaced to keep the output uniform. Now it shows through as the original text.
+
+This is breaking our report generation because the output now has inconsistent formatting in the same column - some cells show the replacement and others show the raw text depending on whether the original source was a true null or a stringified version.
+
+Maybe this is related to a Python version difference? I recently upgraded from 3.11 to 3.12 around the same time. Or maybe some dependency changed how string conversion works?
+
+Environment:
+- Python 3.12.1
+- prettytable latest from pip
+- Ubuntu 22.04
+
+Would really appreciate a fix since this is user-facing output for us. Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-ce6331d4 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_gpt-5.4_af2c_h1v/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-ce6331d4 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_gpt-5.4_af2c_h1v/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_gpt-5.4_af2c_h1v/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-ce6331d4 bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__prettytable__centralized-none-handling__data-handling__87d7d852_gpt-5.4_af2c_h1v/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
